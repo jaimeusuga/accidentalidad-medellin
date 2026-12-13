@@ -1,0 +1,1287 @@
+{
+  "datasets": [
+    {
+      "name": "hechos_dia",
+      "displayName": "Hechos diarios (Gold)",
+      "config": {
+        "version": "1.1",
+        "source": "accidentalidad_vial.gold.incidentes_dia",
+        "dimensions": [
+          {
+            "name": "fecha",
+            "expr": "fecha"
+          },
+          {
+            "name": "anio",
+            "expr": "anio"
+          },
+          {
+            "name": "dia_semana_num",
+            "expr": "dia_semana_num"
+          },
+          {
+            "name": "categoria_lluvia",
+            "expr": "categoria_lluvia"
+          },
+          {
+            "name": "tipo_dia",
+            "expr": "CASE WHEN NOT es_festivo THEN 'Ordinario' WHEN es_puente THEN 'Festivo con puente' ELSE 'Festivo sin puente' END"
+          }
+        ],
+        "measures": [
+          {
+            "name": "incidentes",
+            "expr": "SUM(incidentes)"
+          },
+          {
+            "name": "victimas",
+            "expr": "SUM(victimas)"
+          },
+          {
+            "name": "fallecidos",
+            "expr": "SUM(fallecidos)"
+          },
+          {
+            "name": "dias",
+            "expr": "COUNT(*)"
+          },
+          {
+            "name": "promedio_diario",
+            "expr": "MEASURE(`incidentes`) / MEASURE(`dias`)"
+          },
+          {
+            "name": "letalidad",
+            "expr": "MEASURE(`fallecidos`) / MEASURE(`victimas`)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "incidentes_mv",
+      "displayName": "Incidentes (Silver)",
+      "config": {
+        "version": "1.1",
+        "source": "accidentalidad_vial.silver.incidentes",
+        "dimensions": [
+          {
+            "name": "comuna",
+            "expr": "comuna"
+          },
+          {
+            "name": "hora_num",
+            "expr": "hora_num"
+          },
+          {
+            "name": "anio_incidente",
+            "expr": "YEAR(fecha_incidente)"
+          }
+        ],
+        "measures": [
+          {
+            "name": "incidentes",
+            "expr": "COUNT(*)"
+          },
+          {
+            "name": "victimas",
+            "expr": "SUM(total_victimas)"
+          },
+          {
+            "name": "fallecidos",
+            "expr": "SUM(total_fallecidos)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "victimas_mv",
+      "displayName": "Víctimas (Silver)",
+      "config": {
+        "version": "1.1",
+        "source": "accidentalidad_vial.silver.victimas",
+        "dimensions": [
+          {
+            "name": "sexo",
+            "expr": "sexo"
+          },
+          {
+            "name": "grupo_edad",
+            "expr": "grupo_edad"
+          },
+          {
+            "name": "condicion",
+            "expr": "condicion"
+          },
+          {
+            "name": "clase_incidente",
+            "expr": "clase_incidente"
+          },
+          {
+            "name": "anio_victima",
+            "expr": "YEAR(fecha_incidente)"
+          }
+        ],
+        "measures": [
+          {
+            "name": "victimas",
+            "expr": "COUNT(*)"
+          },
+          {
+            "name": "fallecidos",
+            "expr": "SUM(CASE WHEN gravedad_victima = 'Muertos' THEN 1 ELSE 0 END)"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "resumen",
+      "displayName": "Resumen",
+      "layout": [
+        {
+          "widget": {
+            "name": "text_title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Accidentalidad vial en Medellín — 2019–2021\n",
+                "Incidentes, víctimas, clima y calendario. Fuente: registro de víctimas de MEde. **2021 es año parcial (enero–septiembre).**"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "c_incidentes",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "hechos_dia",
+                  "fields": [
+                    {
+                      "name": "total_incidentes",
+                      "expression": "MEASURE(`incidentes`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Incidentes",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "total_incidentes",
+                  "displayName": "Incidentes",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "c_victimas",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "hechos_dia",
+                  "fields": [
+                    {
+                      "name": "total_victimas",
+                      "expression": "MEASURE(`victimas`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Víctimas",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "total_victimas",
+                  "displayName": "Víctimas",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "c_fallecidos",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "hechos_dia",
+                  "fields": [
+                    {
+                      "name": "total_fallecidos",
+                      "expression": "MEASURE(`fallecidos`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Fallecidos",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "total_fallecidos",
+                  "displayName": "Fallecidos",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "c_letalidad",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "hechos_dia",
+                  "fields": [
+                    {
+                      "name": "letalidad",
+                      "expression": "MEASURE(`letalidad`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Letalidad",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "letalidad",
+                  "displayName": "Letalidad",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "line_mensual",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "hechos_dia",
+                  "fields": [
+                    {
+                      "name": "mes",
+                      "expression": "DATE_TRUNC('MONTH', `fecha`)"
+                    },
+                    {
+                      "name": "incidentes_mes",
+                      "expression": "MEASURE(`incidentes`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "title": "Incidentes por mes (la caída de 2020 es el efecto pandemia; 2021 llega hasta septiembre)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "mes",
+                  "displayName": "Mes",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "incidentes_mes",
+                  "displayName": "Incidentes",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "p1_temporal",
+      "displayName": "1 · Distribución temporal",
+      "layout": [
+        {
+          "widget": {
+            "name": "bar_dia_semana",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "hechos_dia",
+                  "fields": [
+                    {
+                      "name": "dia_semana",
+                      "expression": "`dia_semana_num`"
+                    },
+                    {
+                      "name": "incidentes_dia",
+                      "expression": "MEASURE(`incidentes`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Incidentes por día de la semana (1 = lunes … 7 = domingo)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "dia_semana",
+                  "displayName": "Día (ISO)",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "incidentes_dia",
+                  "displayName": "Incidentes",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_hora",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "incidentes_mv",
+                  "fields": [
+                    {
+                      "name": "hora",
+                      "expression": "`hora_num`"
+                    },
+                    {
+                      "name": "incidentes_hora",
+                      "expression": "MEASURE(`incidentes`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Incidentes por hora del día (picos de entrada y salida laboral)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "hora",
+                  "displayName": "Hora",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "incidentes_hora",
+                  "displayName": "Incidentes",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "line_victimas_mes",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "hechos_dia",
+                  "fields": [
+                    {
+                      "name": "mes",
+                      "expression": "DATE_TRUNC('MONTH', `fecha`)"
+                    },
+                    {
+                      "name": "victimas_mes",
+                      "expression": "MEASURE(`victimas`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "title": "Víctimas por mes",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "mes",
+                  "displayName": "Mes",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "victimas_mes",
+                  "displayName": "Víctimas",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 12,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "p2_espacial",
+      "displayName": "2 · Distribución espacial",
+      "layout": [
+        {
+          "widget": {
+            "name": "bar_comuna",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "incidentes_mv",
+                  "fields": [
+                    {
+                      "name": "comuna",
+                      "expression": "`comuna`"
+                    },
+                    {
+                      "name": "incidentes_comuna",
+                      "expression": "MEASURE(`incidentes`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Incidentes por comuna (2019–2021)",
+                "showTitle": true
+              },
+              "encodings": {
+                "y": {
+                  "fieldName": "comuna",
+                  "displayName": "Comuna",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 22
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "incidentes_comuna"
+                      }
+                    }
+                  }
+                },
+                "x": {
+                  "fieldName": "incidentes_comuna",
+                  "displayName": "Incidentes",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 8,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "text_espacial",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### Lectura rápida\n",
+                "- **La Candelaria (comuna 10, centro) concentra 9,929 incidentes — el 16% del total.**\n",
+                "- Siguen Castilla (5,617) y Laureles Estadio (5,193).\n",
+                "- `Sin Inf`: 5,702 incidentes (9%) sin comuna identificada en la fuente.\n",
+                "- Incluye corregimientos (San Cristóbal, Santa Elena, Altavista, San Antonio y Palmitas)."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 9
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "p3_perfil",
+      "displayName": "3 · Perfil de las víctimas",
+      "layout": [
+        {
+          "widget": {
+            "name": "bar_condicion",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "victimas_mv",
+                  "fields": [
+                    {
+                      "name": "condicion",
+                      "expression": "`condicion`"
+                    },
+                    {
+                      "name": "victimas_cond",
+                      "expression": "MEASURE(`victimas`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Víctimas por condición vial",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "condicion",
+                  "displayName": "Condición",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "victimas_cond"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "victimas_cond",
+                  "displayName": "Víctimas",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_sexo",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "victimas_mv",
+                  "fields": [
+                    {
+                      "name": "sexo",
+                      "expression": "`sexo`"
+                    },
+                    {
+                      "name": "victimas_sexo",
+                      "expression": "MEASURE(`victimas`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Víctimas por sexo",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "sexo",
+                  "displayName": "Sexo",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "victimas_sexo"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "victimas_sexo",
+                  "displayName": "Víctimas",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_edad",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "victimas_mv",
+                  "fields": [
+                    {
+                      "name": "grupo_edad",
+                      "expression": "`grupo_edad`"
+                    },
+                    {
+                      "name": "victimas_edad",
+                      "expression": "MEASURE(`victimas`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Víctimas por grupo de edad",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "grupo_edad",
+                  "displayName": "Grupo de edad",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "victimas_edad",
+                  "displayName": "Víctimas",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_clase",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "victimas_mv",
+                  "fields": [
+                    {
+                      "name": "clase_incidente",
+                      "expression": "`clase_incidente`"
+                    },
+                    {
+                      "name": "victimas_clase",
+                      "expression": "MEASURE(`victimas`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Víctimas por clase de incidente",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "clase_incidente",
+                  "displayName": "Clase",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "victimas_clase"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "victimas_clase",
+                  "displayName": "Víctimas",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_fallecidos_cond",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "victimas_mv",
+                  "fields": [
+                    {
+                      "name": "condicion",
+                      "expression": "`condicion`"
+                    },
+                    {
+                      "name": "fallecidos_cond",
+                      "expression": "MEASURE(`fallecidos`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Fallecidos por condición vial",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "condicion",
+                  "displayName": "Condición",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "fallecidos_cond"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "fallecidos_cond",
+                  "displayName": "Fallecidos",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 12,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "p4_clima",
+      "displayName": "4 · Clima",
+      "layout": [
+        {
+          "widget": {
+            "name": "bar_clima",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "hechos_dia",
+                  "fields": [
+                    {
+                      "name": "categoria_lluvia",
+                      "expression": "`categoria_lluvia`"
+                    },
+                    {
+                      "name": "promedio",
+                      "expression": "MEASURE(`promedio_diario`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Promedio diario de incidentes por categoría de lluvia",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "categoria_lluvia",
+                  "displayName": "Categoría de lluvia",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "promedio",
+                  "displayName": "Incidentes por día",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "text_clima",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### Lectura rápida\n",
+                "- Hallazgo contraintuitivo pero verificable: **la lluvia apenas cambia la siniestralidad** (59.6–63.0 incidentes/día con lluvia vs 59.8 en seco).\n",
+                "- Limitación: solo 12 días secos en 1,004 días del periodo, así que la comparación seco/lluvioso es indicativa.\n",
+                "- La comparación por intensidad (ligera/moderada/fuerte) es la más robusta — y tampoco muestra efecto claro."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 12,
+            "height": 3
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "p5_calendario",
+      "displayName": "5 · Calendario",
+      "layout": [
+        {
+          "widget": {
+            "name": "bar_calendario",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "hechos_dia",
+                  "fields": [
+                    {
+                      "name": "tipo_dia",
+                      "expression": "`tipo_dia`"
+                    },
+                    {
+                      "name": "promedio",
+                      "expression": "MEASURE(`promedio_diario`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Promedio diario de incidentes según tipo de día",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "tipo_dia",
+                  "displayName": "Tipo de día",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "promedio",
+                  "displayName": "Incidentes por día",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "text_calendario",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### Lectura rápida\n",
+                "- **Los festivos son marcadamente menos siniestros**: 39.2 incidentes/día con puente (−37%) y 48.6 sin puente (−22%), frente a 62.5 en días ordinarios.\n",
+                "- Interpretación: menos movilidad, no causalidad — el análisis es descriptivo.\n",
+                "- Los festivos de oct–dic 2021 quedan fuera del análisis (la fuente de incidentes termina el 2021-09-30)."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 12,
+            "height": 3
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "global_filters",
+      "displayName": "Filtros globales",
+      "layout": [
+        {
+          "widget": {
+            "name": "anio_filter",
+            "queries": [
+              {
+                "name": "anio_hechos",
+                "query": {
+                  "datasetName": "hechos_dia",
+                  "fields": [
+                    {
+                      "name": "anio",
+                      "expression": "`anio`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "anio_inc",
+                "query": {
+                  "datasetName": "incidentes_mv",
+                  "fields": [
+                    {
+                      "name": "anio_incidente",
+                      "expression": "`anio_incidente`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "anio_vic",
+                "query": {
+                  "datasetName": "victimas_mv",
+                  "fields": [
+                    {
+                      "name": "anio_victima",
+                      "expression": "`anio_victima`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "title": "Año",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "anio",
+                    "queryName": "anio_hechos"
+                  },
+                  {
+                    "fieldName": "anio_incidente",
+                    "queryName": "anio_inc"
+                  },
+                  {
+                    "fieldName": "anio_victima",
+                    "queryName": "anio_vic"
+                  }
+                ]
+              },
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "INTEGER",
+                    "values": [
+                      {
+                        "value": "2019"
+                      },
+                      {
+                        "value": "2020"
+                      },
+                      {
+                        "value": "2021"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1"
+    }
+  ]
+}
