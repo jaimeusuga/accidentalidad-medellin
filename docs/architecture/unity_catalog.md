@@ -8,7 +8,7 @@ Definir la organización lógica y las convenciones de administración de los da
 
 | Propiedad | Definición |
 |---|---|
-| Nombre | `accidentalidad_medellin` |
+| Nombre | `accidentalidad_vial` |
 | Tipo | Unity Catalog Catalog |
 | Propósito | Centralizar los recursos de datos del proyecto |
 | Plataforma | Databricks |

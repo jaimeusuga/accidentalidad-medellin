@@ -7,3 +7,7 @@
 
 CREATE CATALOG IF NOT EXISTS accidentalidad_vial
 COMMENT    'Catalogo principal del proyecto de análisis de accidentalidad vial en Medellín'
+
+SHOW CATALOGS;
+
+DESCRIBE CATALOG EXTENDED accidentalidad_vial;
