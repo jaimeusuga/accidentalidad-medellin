@@ -19,7 +19,7 @@ Se construyó de extremo a extremo un pipeline de ingeniería y análisis de dat
 * **Criterios de éxito definidos desde el inicio:** responder las cinco preguntas con métricas cuantitativas en la capa Gold; pipeline reproducible de punta a punta; decisiones metodológicas documentadas.
 * **Regla de alcance (decisión clave):** el análisis se restringe a 2019–2021. Las fuentes contienen años fuera de este horizonte (víctimas desde 2014, meteorología hasta 2024) que se excluyen en Silver.
 
-📄 Detalle: `docs/business_understanding.md`
+Detalle: `docs/business_understanding.md`
 
 ## 3. Fase 2 — Comprensión de los datos
 
@@ -33,7 +33,7 @@ Tres fuentes, ingeridas al catálogo Bronze preservando los datos tal como llega
 
 Decisiones documentadas: exclusión de las 2 fechas no oficiales (calendario efectivo 53 festivos), tratamiento de placeholders, convención de día ISO.
 
-📄 Detalle: notebook `02_perfilamiento_bronze` + `src/profiling/eda_bronze.py`
+Detalle: notebook `02_perfilamiento_bronze` + `src/profiling/eda_bronze.py`
 
 ## 4. Fase 3 — Preparación de datos (Silver)
 
@@ -46,7 +46,7 @@ Cuatro tablas limpias, tipadas y filtradas al horizonte 2019–2021:
 | `silver.victimas` | 77,279 | 1 fila por víctima; normalización de categorías y placeholders |
 | `silver.incidentes` | 61,714 | 1 fila por radicado (grano incidente) con `total_victimas/heridos/fallecidos` y severidad |
 
-📄 Detalle: `docs/silver_transformation.md`
+Detalle: `docs/silver_transformation.md`
 
 ## 5. Fase 4 — Modelado (Gold)
 
@@ -56,7 +56,7 @@ Ocho tablas de agregados: una tabla de hechos diaria y siete resúmenes, uno por
 
 **Decisión metodológica central — cobertura real:** la base de la tabla de hechos es la meteorología (cobertura completa) acotada dinámicamente al máximo `fecha_incidente` (2021-09-30). Los 92 días de oct–dic 2021 son *sin cobertura*, no *cero incidentes*. Antes de esta corrección los promedios de 2021 salían 47.8 en vez de 63.9. Los 5 festivos de oct–dic 2021 quedan fuera del análisis (48 de 53 dentro).
 
-📄 Detalle: `docs/gold_analysis.md`
+Detalle: `docs/gold_analysis.md`
 
 ## 6. Fase 5 — Evaluación
 
@@ -64,7 +64,7 @@ Ocho tablas de agregados: una tabla de hechos diaria y siete resúmenes, uno por
 * **Criterios de éxito de la Fase 1:** 3/3 cumplidos.
 * **Revisión del proceso:** 5 lecciones (convención de día ISO, cobertura ≠ cero incidentes, preservación de originales en Bronze, normalizar en Silver y no en el análisis, coordenadas con try_cast).
 
-📄 Detalle: `docs/evaluation.md`
+Detalle: `docs/evaluation.md`
 
 ## 7. Resultados por pregunta de negocio
 
